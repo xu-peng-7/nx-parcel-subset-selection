@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nx-select"
+version = "1.0.0"
+description = "Instance-level mask quality gap subset selection (n--x) for parcel instance segmentation (MDPI AI, 2026)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Jingwen Qu" },
+    { name = "Peng Xu" },
+    { name = "Jing Luo" },
+]
+dependencies = [
+    "numpy>=2.0.0",
+    "scipy>=1.13.0",
+    "PyYAML>=6.0.1",
+    "opencv-python>=4.9.0",
+]
+
+[project.optional-dependencies]
+yolo = [
+    "torch>=2.4.0",
+    "torchvision>=0.19.0",
+    "ultralytics>=8.4.197",
+]
+dev = ["pytest>=8.0.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

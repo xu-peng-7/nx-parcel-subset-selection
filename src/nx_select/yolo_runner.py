@@ -160,7 +160,6 @@ def evaluate_yolo26_seg(
         conf=conf,
         iou=iou,
         max_det=max_det,
-        half=False,
         verbose=False,
     )
     if save_dir is not None:
@@ -224,7 +223,6 @@ def run_inference(
             conf=conf,
             iou=iou,
             max_det=max_det,
-            half=False,
             device=device,
             verbose=False,
         )[0]

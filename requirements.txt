@@ -7,7 +7,8 @@ opencv-python>=4.9.0
 # Training, scoring, evaluation, and inference (GPU recommended)
 torch>=2.4.0
 torchvision>=0.19.0
-ultralytics>=8.4.0
+ultralytics>=8.4.197
 
-# Optional development/testing
+# Optional COCO RLE mask decoding & unit tests
+pycocotools>=2.0.7
 pytest>=8.0.0

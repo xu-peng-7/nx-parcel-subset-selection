@@ -70,7 +70,6 @@ def score_images_single_model(
             iou=iou,
             max_det=max_det,
             retina_masks=False,
-            half=False,
             verbose=False,
         )[0]
 

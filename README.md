@@ -50,6 +50,7 @@ nx-parcel-subset-selection/
 │   └── yolo_runner.py             # Deterministic YOLO26-seg training, 640px evaluation, and inference
 ├── scripts/
 │   ├── verify_reproducibility.py  # Zero-GPU verification of manifests, caches -> Top-839, and Table 4 stats
+│   ├── prepare_coco_to_yolo.py    # Convert COCO JSON (polygons or RLE masks) to single-class YOLO-seg .txt
 │   ├── score_pool.py              # Score candidate pool or incremental batch with frozen (f_n, f_x)
 │   ├── select_subset.py           # Select Top-B subset on CPU (supports incremental merge + shift warning)
 │   ├── train_scorer.py            # Train frozen f_n or f_x scorer on the 1,258-image base split (512px, 60ep)
@@ -87,6 +88,7 @@ Tested with Python 3.10+, PyTorch 2.9.1 (CUDA 12.8), Ultralytics 8.4.197, NumPy 
 git clone https://github.com/xu-peng-7/nx-parcel-subset-selection.git
 cd nx-parcel-subset-selection
 pip install -r requirements.txt
+pip install -e . --no-deps   # optional: installs `nx_select` as an importable package
 ```
 
 ---
@@ -106,11 +108,11 @@ pytest -q
 
 Download the released checkpoints from the repository's **GitHub Releases (`v1.0.0`)** into `weights/` and verify checksums against `SHA256SUMS.txt`:
 
-- **Deployed edge students (`YOLO26n-seg`, 3.05M, ~12.8 MB each, seed 42, $B=839$):**
+- **Deployed edge students (`YOLO26n-seg`, 3.05M, 6.53 MB each, optimizer-stripped, seed 42, $B=839$):**
   - `lscd_nx_student_s42.pt` (640 px test Mask AP50: **94.75**, COCO Mask AP: **81.47**)
   - `oscd_nx_student_s42.pt` (640 px test Mask AP50: **90.22**, COCO Mask AP: **70.99**)
   - `stripes_nx_student_s42.pt` (640 px test Mask AP50: **75.21**, COCO Mask AP: **51.10**)
-- **Frozen scoring pairs (`f_n`: 12.8 MB, `f_x`: 283 MB; trained 60 epochs on each 1,258-image base split):**
+- **Frozen scoring pairs (`f_n`: 6.52 MB, `f_x`: 141.73 MB, optimizer-stripped; trained 60 epochs on each 1,258-image base split):**
   - `{lscd,oscd,stripes}_fn_scorer.pt` & `{lscd,oscd,stripes}_fx_scorer.pt`
 
 ### Run Inference on Parcel Images
@@ -135,7 +137,15 @@ Download the public benchmarks directly from their official sources:
 2. **STRIPES v1.1**: Ani et al. (2026), Zenodo DOI [`10.5281/zenodo.22799027`](https://doi.org/10.5281/zenodo.22799027) (`ground/`, `shelf/`, `trailer/` layouts).
 3. **PASCAL VOC 2012**: Everingham et al. (2010), standard `train` (1,463) and `val` (1,444) instance segmentation splits.
 
-Each portable manifest (`manifests/{lscd,oscd,stripes}_splits.csv.gz`) records `image_id`, `role` (`base` / `pool` / `test`), `source_relpath`, `layout`, `instance_count`, `image_sha256`, `label_sha256`, and `duplicate_group`. Convert annotations to standard single-class (`0`) YOLO-seg polygon `.txt` files placed under `<data_root>/labels/` (or specify `--labels-root`).
+Each portable manifest (`manifests/{lscd,oscd,stripes}_splits.csv.gz`) records `image_id`, `role` (`base` / `pool` / `test`), `source_relpath`, `layout`, `instance_count`, `image_sha256`, `label_sha256`, and `duplicate_group`. Convert raw COCO JSON annotations (polygons or RLE masks) into single-class (`0`) YOLO-seg `.txt` files using the included helper:
+
+```bash
+python scripts/prepare_coco_to_yolo.py \
+  --coco-json /path/to/LSCD/annotations/instances_train2017.json \
+  --out-labels /path/to/LSCD/labels/train2017
+```
+
+*(For the uniform Random baseline across seeds $\xi \in \{42, 7, 2026, 101, 2027\}$, draw 839 sorted pool IDs via `random.Random(f"paper54-uniform-v1/{ds}/{seed}").sample(sorted(pool_ids), 839)`.)*
 
 ---
 
