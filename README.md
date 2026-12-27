@@ -1,5 +1,11 @@
 # n–x: Training Subset Selection for Parcel Instance Segmentation Using Instance-Level Mask Quality Gaps
 
+[![Journal](https://img.shields.io/badge/MDPI%20AI-Accepted%202026-2563eb.svg)](https://www.mdpi.com/journal/ai)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](https://www.python.org/)
+[![PyTorch 2.9+](https://img.shields.io/badge/PyTorch-2.9%2B-ee4c2c.svg)](https://pytorch.org/)
+[![Ultralytics 8.4.197+](https://img.shields.io/badge/Ultralytics-8.4.197%2B-111827.svg)](https://github.com/ultralytics/ultralytics)
+
 Official implementation, fixed benchmark split manifests, cached instance-level score records, and pretrained checkpoints for the accepted **MDPI *AI*** paper:
 
 > **Training Subset Selection for Parcel Instance Segmentation Using Instance-Level Mask Quality Gaps**  
@@ -20,7 +26,7 @@ Automated parcel sorting lines frequently retrain lightweight edge instance segm
 
 ---
 
-## Main Results (Five Paired Seeds, $B = 839$ Images/Benchmark, 640 px `YOLO26n-seg`)
+## Main Results (Five Paired Seeds, B = 839 Images/Benchmark, 640 px YOLO26n-seg)
 
 | Method | LSCD AP50 | OSCD AP50 | STRIPES v1.1 AP50 | Macro AP50 | Macro COCO AP |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -30,7 +36,7 @@ Automated parcel sorting lines frequently retrain lightweight edge instance segm
 | RHO-LOSS (Online) | 93.91 ± 0.46 | 90.19 ± 0.59 | 70.43 ± 0.68 | 84.84 ± 0.44 | 66.08 ± 0.38 |
 | **n–x (Ours)** | **94.39 ± 0.40** | **90.71 ± 0.33** | **74.29 ± 0.64** | **86.46 ± 0.15** | **67.66 ± 0.15** |
 
-*All four macro-average AP50 comparisons remain statistically significant after Holm–Bonferroni correction ($p_{\text{Holm}} < 0.002$; paired seeds $\xi \in \{42, 7, 2026, 101, 2027\}$).*
+*All four macro-average AP50 comparisons remain statistically significant after Holm–Bonferroni correction (p_Holm < 0.002; paired seeds 42, 7, 2026, 101, and 2027).*
 
 ---
 
@@ -72,11 +78,15 @@ nx-parcel-subset-selection/
 │   ├── five_seed_summary.json     # Per-seed & macro 640px AP50 / COCO AP stats (Tables 4, A2, A3)
 │   ├── pruning_curve_36runs.csv   # Six-rate pruning sweep across all three parcel benchmarks (Fig. 3, Table A4)
 │   └── frozen_scorers_eval.json   # Held-out test metrics of frozen (f_n, f_x) scorer pairs (Table A1)
-└── tests/
-    └── test_nx_core.py            # Fast CPU unit tests for matching, selection, caching, and shift detection
+├── tests/
+│   └── test_nx_core.py            # Fast CPU unit tests for matching, selection, caching, and shift detection
+├── pyproject.toml                 # Editable package metadata (`pip install -e .`)
+├── requirements.txt               # Tested Python dependencies
+├── CITATION.bib                   # BibTeX entry
+└── LICENSE                        # MIT License
 ```
 
-> Raw benchmark images are **not redistributed** in this repository due to dataset licensing and size. All trained checkpoints are hosted separately in **GitHub Releases (`v1.0.0`)** to keep `git clone` lightweight (~25 MB).
+> Raw benchmark images are **not redistributed** in this repository due to dataset licensing and size. Pretrained checkpoints are hosted separately in [GitHub Releases (`v1.0.0`)](https://github.com/xu-peng-7/nx-parcel-subset-selection/releases/tag/v1.0.0) so `git clone` stays lightweight (~25 MB, no Git LFS required).
 
 ---
 
@@ -106,14 +116,14 @@ pytest -q
 
 ## Pretrained Checkpoints & Standalone Inference
 
-Download the released checkpoints from the repository's **GitHub Releases (`v1.0.0`)** into `weights/` and verify checksums against `SHA256SUMS.txt`:
+Download the optimizer-stripped, checksum-verified checkpoints from [GitHub Releases (`v1.0.0`)](https://github.com/xu-peng-7/nx-parcel-subset-selection/releases/tag/v1.0.0) into `weights/` and verify integrity (`cd weights && sha256sum -c SHA256SUMS.txt`):
 
-- **Deployed edge students (`YOLO26n-seg`, 3.05M, 6.53 MB each, optimizer-stripped, seed 42, $B=839$):**
-  - `lscd_nx_student_s42.pt` (640 px test Mask AP50: **94.75**, COCO Mask AP: **81.47**)
-  - `oscd_nx_student_s42.pt` (640 px test Mask AP50: **90.22**, COCO Mask AP: **70.99**)
-  - `stripes_nx_student_s42.pt` (640 px test Mask AP50: **75.21**, COCO Mask AP: **51.10**)
-- **Frozen scoring pairs (`f_n`: 6.52 MB, `f_x`: 141.73 MB, optimizer-stripped; trained 60 epochs on each 1,258-image base split):**
-  - `{lscd,oscd,stripes}_fn_scorer.pt` & `{lscd,oscd,stripes}_fx_scorer.pt`
+- **Deployed edge students (`YOLO26n-seg`, 3.05M, 6.53 MB each, seed 42, B = 839):**
+  - `lscd_nx_student_s42.pt` — 640 px test Mask AP50: **94.75**, COCO Mask AP: **81.47**
+  - `oscd_nx_student_s42.pt` — 640 px test Mask AP50: **90.22**, COCO Mask AP: **70.99**
+  - `stripes_nx_student_s42.pt` — 640 px test Mask AP50: **75.21**, COCO Mask AP: **51.10**
+- **Frozen scoring pairs (f_n: 6.52 MB, f_x: 141.73 MB; trained 60 epochs on each 1,258-image base split):**
+  - `{lscd,oscd,stripes}_fn_scorer.pt` and `{lscd,oscd,stripes}_fx_scorer.pt`
 
 ### Run Inference on Parcel Images
 
@@ -133,25 +143,38 @@ Outputs annotated PNG mask overlays under `inference_out/vis/` and structured po
 
 Download the public benchmarks directly from their official sources:
 
-1. **Stacked Carton Dataset (LSCD & OSCD)**: Yang et al. (2022), *Online and On-Site Stacked Carton Dataset* (`LSCD` and `OSCD`).
-2. **STRIPES v1.1**: Ani et al. (2026), Zenodo DOI [`10.5281/zenodo.22799027`](https://doi.org/10.5281/zenodo.22799027) (`ground/`, `shelf/`, `trailer/` layouts).
+1. **Stacked Carton Dataset (LSCD & OSCD)**: Yang et al. (2022), *Sensors* 22(10), 3617, DOI [`10.3390/s22103617`](https://doi.org/10.3390/s22103617).
+2. **STRIPES v1.1**: Ani et al. (2026), Zenodo DOI [`10.5281/zenodo.22799027`](https://doi.org/10.5281/zenodo.22799027) (`ground/`, `shelf/`, and `trailer/` layouts).
 3. **PASCAL VOC 2012**: Everingham et al. (2010), standard `train` (1,463) and `val` (1,444) instance segmentation splits.
 
-Each portable manifest (`manifests/{lscd,oscd,stripes}_splits.csv.gz`) records `image_id`, `role` (`base` / `pool` / `test`), `source_relpath`, `layout`, `instance_count`, `image_sha256`, `label_sha256`, and `duplicate_group`. Convert raw COCO JSON annotations (polygons or RLE masks) into single-class (`0`) YOLO-seg `.txt` files using the included helper:
+Each portable manifest (`manifests/{lscd,oscd,stripes}_splits.csv.gz`) records `image_id`, `role` (`base` / `pool` / `test`), `source_relpath`, `layout`, `instance_count`, `image_sha256`, `label_sha256`, and `duplicate_group`. Convert raw COCO JSON annotations (polygons or RLE masks) into single-class (`0`) YOLO-seg `.txt` labels using `scripts/prepare_coco_to_yolo.py`:
 
 ```bash
+# LSCD / OSCD (convert both train and val COCO JSON files)
 python scripts/prepare_coco_to_yolo.py \
-  --coco-json /path/to/LSCD/annotations/instances_train2017.json \
+  --coco-json /path/to/LSCD/annotations/instance_train.json \
   --out-labels /path/to/LSCD/labels/train2017
+python scripts/prepare_coco_to_yolo.py \
+  --coco-json /path/to/LSCD/annotations/instance_val.json \
+  --out-labels /path/to/LSCD/labels/val2017
+
+# STRIPES v1.1 (convert each layout's instances.json into <layout>/labels/)
+for layout in ground shelf trailer; do
+  python scripts/prepare_coco_to_yolo.py \
+    --coco-json /path/to/STRIPES/$layout/instances.json \
+    --out-labels /path/to/STRIPES/$layout/labels
+done
 ```
 
-*(For the uniform Random baseline across seeds $\xi \in \{42, 7, 2026, 101, 2027\}$, draw 839 sorted pool IDs via `random.Random(f"paper54-uniform-v1/{ds}/{seed}").sample(sorted(pool_ids), 839)`.)*
+*(For the uniform Random baseline across seeds 42, 7, 2026, 101, and 2027, draw 839 sorted pool IDs via `random.Random(f"paper54-uniform-v1/{ds}/{seed}").sample(sorted(pool_ids), 839)`.)*
 
 ---
 
 ## Reproducing the Full Pipeline
 
-### 1. Select Top-$B$ Subset from Cached Scores (CPU, < 1 s)
+*Typical runtimes on a single RTX 3090 (24 GB): zero-GPU verification < 5 s; CPU subset selection < 1 s; 800-image test evaluation ~18 s; 839-image student training (100 epochs, 640 px) ~17–20 min.*
+
+### 1. Select Top-B Subset from Cached Scores (CPU, < 1 s)
 
 ```bash
 python scripts/select_subset.py \
@@ -161,25 +184,25 @@ python scripts/select_subset.py \
   --out outputs/stripes_nx_839.txt
 ```
 
-Incremental expansion with automatic reference-IoU ($\bar{q}_x$) layout-shift monitoring:
+Illustrative incremental archive expansion with automatic reference-IoU ($\bar{q}_x$) layout-shift monitoring (replace with your Cycle-1 and newly scored Cycle-2 caches):
 
 ```bash
 python scripts/select_subset.py \
-  --cache caches/cycle1_quality.csv.gz \
-  --new-cache caches/cycle2_new_batch.csv.gz \
+  --cache outputs/cycle1_quality.csv.gz \
+  --new-cache outputs/cycle2_new_batch.csv.gz \
   --budget 839 \
   --drift-threshold 0.10 \
   --out outputs/cycle2_nx_839.txt \
-  --out-merged-cache caches/cycle2_merged.csv.gz
+  --out-merged-cache outputs/cycle2_merged.csv.gz
 ```
 
 ### 2. Evaluate Released Student Checkpoint on Fixed Test Split
 
 ```bash
 python scripts/eval_student.py \
-  --weights weights/stripes_nx_student_s42.pt \
-  --manifest manifests/stripes_splits.csv.gz \
-  --data-root /path/to/STRIPES \
+  --weights weights/lscd_nx_student_s42.pt \
+  --manifest manifests/lscd_splits.csv.gz \
+  --data-root /path/to/LSCD \
   --verify-sha256 --device 0
 ```
 
@@ -195,7 +218,7 @@ python scripts/train_student.py \
 
 ### 4. Cold-Start Scorer Training & Candidate Pool Scoring (Optional)
 
-If you want to rebuild the cached scores from scratch on your own dataset instead of using `caches/*.csv.gz` or released frozen scorers:
+To rebuild the cached scores from scratch (or apply `n–x` to your own warehouse dataset):
 
 ```bash
 # Train frozen f_n (3.05M) and f_x (70.48M) on the base split (512px, 60 epochs)
@@ -211,6 +234,10 @@ python scripts/score_pool.py \
   --out caches/lscd_quality_rebuilt.csv.gz --device 0
 ```
 
+### Using n–x on Your Own Dataset
+
+Create a minimal CSV manifest with three columns (`image_id,role,source_relpath`, where `role` is `base`, `pool`, or `test`) alongside standard YOLO-seg `.txt` polygon labels under `<data_root>/labels/`, then run Steps 4 → 1 → 3 above with your custom manifest and desired `--budget`.
+
 ---
 
 ## Citation
@@ -219,10 +246,10 @@ If you find this code, split manifests, or cached score tables useful in your re
 
 ```bibtex
 @article{qu2026nxparcel,
-  author  = {Qu, Jingwen and Xu, Peng and Luo, Jing},
-  title   = {Training Subset Selection for Parcel Instance Segmentation Using Instance-Level Mask Quality Gaps},
-  journal = {AI},
-  year    = {2026},
+  author    = {Qu, Jingwen and Xu, Peng and Luo, Jing},
+  title     = {Training Subset Selection for Parcel Instance Segmentation Using Instance-Level Mask Quality Gaps},
+  journal   = {AI},
+  year      = {2026},
   publisher = {MDPI}
 }
 ```
