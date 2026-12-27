@@ -1,0 +1,96 @@
+# Exact training, scoring, selection, and evaluation protocol from:
+# "Training Subset Selection for Parcel Instance Segmentation Using Instance-Level Mask Quality Gaps"
+# MDPI AI (2026), Manuscript ID: ai-4759712
+
+datasets:
+  lscd:
+    base_images: 1258
+    candidate_images: 5450
+    candidate_masks: 57786
+    test_images: 800
+    budget: 839
+  oscd:
+    base_images: 1258
+    candidate_images: 5314
+    candidate_masks: 107929
+    test_images: 771
+    budget: 839
+  stripes:
+    base_images: 1258
+    candidate_images: 9020
+    candidate_masks: 296786
+    test_images: 800
+    budget: 839
+  voc2012:
+    folds: 2
+    candidate_images: 1463
+    candidate_masks: 3504
+    test_images: 1444
+    budget: 732
+
+scorer_training:
+  small_arch: configs/yolo26n-seg.yaml
+  large_arch: configs/yolo26x-seg.yaml
+  nc: 1
+  imgsz: 512
+  epochs: 60
+  warmup_epochs: 3.0
+  batch: 8
+  nbs: 8
+  optimizer: SGD
+  lr0: 0.01
+  lrf: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  cos_lr: true
+  close_mosaic: 10
+  amp: false
+  pretrained: false
+  deterministic: true
+  seed: 1103
+
+scoring_inference:
+  imgsz: 640
+  conf: 0.05
+  iou: 0.7
+  max_det: 100
+  retina_masks: false
+  half: false
+  end2end: true
+  common_mask_canvas_long_side: 512
+  tau_iou: 0.10
+
+selection:
+  aggregation: top3
+  top_k: 3
+  tie_break_tag: grid-selection-20261114
+  drift_drop_threshold: 0.10
+
+student_training:
+  arch: configs/yolo26n-seg.yaml
+  nc: 1
+  imgsz: 640
+  epochs: 100
+  warmup_epochs: 3.0
+  batch: 8
+  nbs: 8
+  optimizer: SGD
+  lr0: 0.01
+  lrf: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  cos_lr: true
+  close_mosaic: 10
+  amp: false
+  pretrained: false
+  deterministic: true
+  seeds: [42, 7, 2026, 101, 2027]
+
+evaluation:
+  imgsz: 640
+  batch: 8
+  conf: 0.001
+  iou: 0.7
+  max_det: 300
+  half: false
+  end2end: true

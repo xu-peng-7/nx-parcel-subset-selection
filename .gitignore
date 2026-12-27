@@ -1,0 +1,28 @@
+# Python & testing
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Large model binaries (hosted via GitHub Releases v1.0.0)
+release_weights/
+weights/
+*.pt
+*.pth
+*.onnx
+
+# Local datasets, training runs, and inference outputs
+datasets/
+runs/
+eval_work/
+inference_out/
+outputs/
+*.log
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
