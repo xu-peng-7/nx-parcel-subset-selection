@@ -30,10 +30,10 @@ Automated parcel sorting lines frequently retrain lightweight edge instance segm
 
 | Method | LSCD AP50 | OSCD AP50 | STRIPES v1.1 AP50 | Macro AP50 | Macro COCO AP |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Random | 93.05 ± 0.49 | 89.40 ± 0.40 | 69.71 ± 0.81 | 84.05 ± 0.45 | 64.95 ± 0.37 |
-| TFDP | 93.31 ± 0.09 | 89.13 ± 0.49 | 73.05 ± 0.38 | 85.17 ± 0.27 | 66.20 ± 0.27 |
-| CCS+AUM | 93.44 ± 0.33 | 90.04 ± 0.23 | 72.96 ± 0.49 | 85.48 ± 0.22 | 66.66 ± 0.23 |
-| RHO-LOSS (Online) | 93.91 ± 0.46 | 90.19 ± 0.59 | 70.43 ± 0.68 | 84.84 ± 0.44 | 66.08 ± 0.38 |
+| Random | 93.05 ± 0.49 | 89.40 ± 0.40 | 69.71 ± 0.81 | 84.05 ± 0.45 | 65.33 ± 0.57 |
+| TFDP | 93.31 ± 0.09 | 89.13 ± 0.49 | 73.05 ± 0.38 | 85.17 ± 0.27 | 65.28 ± 0.42 |
+| CCS+AUM | 93.44 ± 0.33 | 90.04 ± 0.23 | 72.96 ± 0.49 | 85.48 ± 0.22 | 66.65 ± 0.32 |
+| RHO-LOSS (Online) | 93.91 ± 0.46 | 90.19 ± 0.59 | 70.43 ± 0.68 | 84.84 ± 0.44 | 66.25 ± 0.57 |
 | **n–x (Ours)** | **94.39 ± 0.40** | **90.71 ± 0.33** | **74.29 ± 0.64** | **86.46 ± 0.15** | **67.66 ± 0.15** |
 
 *All four macro-average AP50 comparisons remain statistically significant after Holm–Bonferroni correction (p_Holm < 0.002; paired seeds 42, 7, 2026, 101, and 2027).*
