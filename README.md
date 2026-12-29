@@ -36,7 +36,9 @@ Automated parcel sorting lines frequently retrain lightweight edge instance segm
 | RHO-LOSS (Online) | 93.91 ± 0.46 | 90.19 ± 0.59 | 70.43 ± 0.68 | 84.84 ± 0.44 | 66.25 ± 0.57 |
 | **n–x (Ours)** | **94.39 ± 0.40** | **90.71 ± 0.33** | **74.29 ± 0.64** | **86.46 ± 0.15** | **67.66 ± 0.15** |
 
-*All four macro-average AP50 comparisons remain statistically significant after Holm–Bonferroni correction (p_Holm < 0.002; paired seeds 42, 7, 2026, 101, and 2027).*
+*All four macro-average AP50 comparisons remain statistically significant after Holm–Bonferroni correction (`p_Holm < 0.002`; paired seeds 42, 7, 2026, 101, and 2027).*
+
+> **Recording-precision note (`results/five_seed_summary.json`)**: The initial three paired seeds (`42`, `7`, `2026`) were exported from raw IEEE-754 `float64` JSON evaluation receipts (14–16 decimal places), whereas the two additional seeds (`101`, `2027`) run during major revision were exported by the revision runner with `round(val, 4)` (up to 4 decimal places). All reported two-decimal means, sample SDs, 95% CIs, and Holm-adjusted *p*-values in Table 4 and Appendix B are unaffected by this export precision difference ($< 5 \times 10^{-5}$).
 
 ---
 
